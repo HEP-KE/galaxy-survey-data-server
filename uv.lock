@@ -724,7 +724,7 @@ wheels = [
 ]
 
 [[package]]
-name = "galaxy-surveys-mcp-server"
+name = "galaxy-survey-data-server"
 version = "0.1.0"
 source = { editable = "." }
 dependencies = [

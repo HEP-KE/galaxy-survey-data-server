@@ -1,4 +1,4 @@
-# Server notes — galaxy-surveys-mcp-server
+# Server notes — galaxy-survey-data-server
 
 Server-specific notes. Family-wide rules: `docs/CONVENTIONS.md`.
 
@@ -6,7 +6,7 @@ Server-specific notes. Family-wide rules: `docs/CONVENTIONS.md`.
 
 | key | value |
 |---|---|
-| `[project].name` | `galaxy-surveys-mcp-server` |
+| `[project].name` | `galaxy-survey-data-server` |
 | `skill_prefix` | `galaxy` |
 | port | 8011 |
 | server display name | Galaxy Surveys (BAO/RSD + SDSS) MCP Server |
@@ -27,10 +27,10 @@ Server-specific notes. Family-wide rules: `docs/CONVENTIONS.md`.
   [CobayaSampler/bao_data](https://github.com/CobayaSampler/bao_data)
   commit `bb0c1c9`.
 - **SDSS**: live queries to SkyServer DR18 via `astroquery.sdss`.
-  Results are cached in `~/.cache/cosmo-mcp/galaxy-surveys-mcp-server/sdss/`.
+  Results are cached in `~/.cache/cosmo-mcp/galaxy-survey-data-server/sdss/`.
 - **GSWLC-A2**: downloaded from https://salims.pages.iu.edu/gswlc/GSWLC-A2.dat.gz
   on first use (~35 MB compressed). Cached in
-  `~/.cache/cosmo-mcp/galaxy-surveys-mcp-server/gswlc/`.
+  `~/.cache/cosmo-mcp/galaxy-survey-data-server/gswlc/`.
 
 ## Testing
 

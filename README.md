@@ -1,7 +1,7 @@
-# galaxy-surveys-mcp-server
+# galaxy-survey-data-server
 
-[![CI](https://github.com/HEP-KE/galaxy-surveys-mcp-server/actions/workflows/ci.yml/badge.svg)](https://github.com/HEP-KE/galaxy-surveys-mcp-server/actions/workflows/ci.yml)
-`data` `cosmology` `HPC`  ·  part of the [HEP-KE MCP server library](https://hep-ke.github.io/hep-mcp-servers/)
+[![CI](https://github.com/HEP-KE/galaxy-survey-data-server/actions/workflows/ci.yml/badge.svg)](https://github.com/HEP-KE/galaxy-survey-data-server/actions/workflows/ci.yml)
+`data` `cosmology` `HPC`  ·  part of the [HEP-KE MCP server library](https://hep-ke.github.io/hep-servers/)
 
 MCP server for spectroscopic and photometric galaxy surveys: BAO/RSD compilations (DESI DR2/DR1, eBOSS DR16, BOSS DR12, 6dFGS, SDSS MGS, DES Y6), LSS clustering catalogs, SDSS, GSWLC-A2 and Euclid DR1.
 An agent can fit ΛCDM or w0waCDM to BAO data, measure ξ₀(s) and ξ₂(s) from clustering catalogs, and compare them with released multipoles.
@@ -48,7 +48,7 @@ Part of the cosmo data MCP server family (sn · galaxy-surveys · cmb-data · we
 
 ### Where the data comes from
 - Bundled: BAO compilations from CobayaSampler/bao_data and DES Y6 χ²(α) profiles in `data/bao/` (0.9 MB). All BAO fits run offline.
-- Download: GSWLC-A2, ECLIPSE, DES Y6 data vectors and covariances, published multipoles and DESI n(z) are fetched once over HTTPS. They are cached in `~/.cache/cosmo-mcp/galaxy-surveys-mcp-server/` (override with `$COSMO_MCP_DATA`).
+- Download: GSWLC-A2, ECLIPSE, DES Y6 data vectors and covariances, published multipoles and DESI n(z) are fetched once over HTTPS. They are cached in `~/.cache/cosmo-mcp/galaxy-survey-data-server/` (override with `$COSMO_MCP_DATA`).
 - LSS clustering catalogs: `fetch_galaxy_lss_catalog` reads only the requested rows via HTTP Range (gzip streams for BOSS DR12). Full catalogs are never stored.
 - Query: SDSS rows come from SkyServer DR18 via SQL (astroquery). Euclid rows come from the ESA Euclid Science Archive via ADQL. The archive is queried with astroquery (async job), with a plain HTTP TAP sync fallback.
 - `data/bao/` also holds eBOSS DR16 ELG and Lyα likelihood files. No tool reads them yet.
@@ -168,7 +168,7 @@ Regenerate with `MPLBACKEND=Agg .venv/bin/python scripts/make_readme_figures.py`
 ## Install and run
 
 ```bash
-git clone https://github.com/HEP-KE/galaxy-surveys-mcp-server.git && cd galaxy-surveys-mcp-server
+git clone https://github.com/HEP-KE/galaxy-survey-data-server.git && cd galaxy-survey-data-server
 uv sync                                  # creates this server's own .venv from uv.lock
 ./run_server.sh                          # stdio (what agent clients launch)
 ./run_server.sh --transport streamable-http --port 8011   # URL endpoint at http://127.0.0.1:8011/mcp
@@ -181,11 +181,11 @@ Without uv: `python -m venv .venv && .venv/bin/pip install -e ".[dev]"`, then `.
 Claude Code (from the repo directory, `.mcp.json` is picked up automatically):
 
 ```bash
-claude mcp add galaxy -- /path/to/galaxy-surveys-mcp-server/run_server.sh
+claude mcp add galaxy -- /path/to/galaxy-survey-data-server/run_server.sh
 ```
 
 Claude Desktop, Codex, ChatGPT, Antigravity and hep-genesis-agent: see
-[the library site](https://hep-ke.github.io/hep-mcp-servers/#connect).
+[the library site](https://hep-ke.github.io/hep-servers/#connect).
 
 ## Run on HPC
 
