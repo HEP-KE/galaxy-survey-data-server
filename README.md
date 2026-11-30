@@ -1,5 +1,8 @@
 # galaxy-surveys-mcp-server
 
+[![CI](https://github.com/nesar-ai-assistant/galaxy-surveys-mcp-server/actions/workflows/ci.yml/badge.svg)](https://github.com/nesar-ai-assistant/galaxy-surveys-mcp-server/actions/workflows/ci.yml)
+`data` `cosmology` `HPC`  ·  part of the [HEP-KE MCP server library](https://hep-ke.github.io/hep-mcp-servers/)
+
 MCP server for spectroscopic and photometric galaxy surveys: BAO/RSD compilations (DESI DR2/DR1, eBOSS DR16, BOSS DR12, 6dFGS, SDSS MGS, DES Y6), LSS clustering catalogs, SDSS, GSWLC-A2 and Euclid DR1.
 An agent can fit ΛCDM or w0waCDM to BAO data, measure ξ₀(s) and ξ₂(s) from clustering catalogs, and compare them with released multipoles.
 It can also query SDSS and Euclid galaxy catalogs, study galaxy properties with GSWLC-A2 and select Euclid strong lenses.
@@ -10,6 +13,12 @@ Part of the cosmo data MCP server family (sn · galaxy-surveys · cmb-data · we
 
 | | |
 |---|---|
+| Category | data |
+| Domain | cosmology |
+| HPC dispatch | yes (IRI + Globus via hep-genesis) |
+| Skill prefix | `galaxy` (`list_galaxy_skills`, `load_galaxy_skill`) |
+| Default port | `8011` (streamable-http) |
+| Hosted endpoint | none |
 | Surveys | DESI DR2 and DR1, eBOSS DR16, BOSS DR12, 6dFGS, SDSS DR7 MGS, DES Y6 BAO, SDSS DR18 (SkyServer), GSWLC-A2, Euclid DR1 (catalogs + ECLIPSE lenses) |
 | Tools | 32 (12 catalog, 11 summary statistic, 1 published result, 4 meta, 4 dispatch) |
 | Skills | 8 (`skills/`) |
@@ -159,11 +168,60 @@ Regenerate with `MPLBACKEND=Agg .venv/bin/python scripts/make_readme_figures.py`
 ## Install and run
 
 ```bash
-python -m venv .venv && .venv/bin/pip install -e ".[dev]"
-.venv/bin/python -m mcp_server                 # stdio
-.venv/bin/python -m mcp_server --transport streamable-http --port 8011
-MPLBACKEND=Agg .venv/bin/python -m pytest -q    # tests (network tests: -m network)
+git clone https://github.com/nesar-ai-assistant/galaxy-surveys-mcp-server.git && cd galaxy-surveys-mcp-server
+uv sync                                  # creates this server's own .venv from uv.lock
+./run_server.sh                          # stdio (what agent clients launch)
+./run_server.sh --transport streamable-http --port 8011   # URL endpoint at http://127.0.0.1:8011/mcp
 ```
+
+Without uv: `python -m venv .venv && .venv/bin/pip install -e ".[dev]"`, then `./run_server.sh` as above.
+
+## Connect a client
+
+Claude Code (from the repo directory, `.mcp.json` is picked up automatically):
+
+```bash
+claude mcp add galaxy -- /path/to/galaxy-surveys-mcp-server/run_server.sh
+```
+
+Claude Desktop, Codex, ChatGPT, Antigravity and hep-genesis-agent: see
+[the library site](https://hep-ke.github.io/hep-mcp-servers/#connect).
+
+## Run on HPC
+
+Heavy tools can run on ALCF Polaris or NERSC Perlmutter through the hep-genesis IRI engine
+(job submission via IRI, staging via Globus). The server holds no credentials, project or
+workdir and never writes batch scripts or opens SSH sessions. Results are identical to a local run.
+
+| kernel | used by | duration hint (s) |
+|---|---|---|
+| `bao.kernels.fit_bao` | `fit_bao_cosmology` | 600 |
+| `lss.kernels.measure_xi_multipoles` | `measure_correlation_multipoles` | 900 |
+
+- **Client-side (hosted servers, recommended).** `export_dispatch_pack` returns the kernels
+  (`tools/*/kernels.py`, pure numpy/scipy) with a manifest (`function`, `args_shape`, `pip_deps`,
+  `duration_hint_s`, `returns`); the client's hep-genesis harness runs them on its own facility account.
+- **Server-side (server on your own machine).** Install the hep-genesis backend
+  (`pip install -e <hep-genesis-agent>/backend[iri]`), check `auth_status`, then
+  `set_dispatch("polaris" | "perlmutter")`; heavy tools now run each call as one facility job and report
+  `computed_on`. `get_dispatch` shows the current site; `set_dispatch("local")` undoes it.
+
+The `hpc-dispatch-handoff` skill (`load_galaxy_skill("hpc-dispatch-handoff")`) walks through both modes,
+for example to measure ξ₀/ξ₂ from a full LSS catalogue with `measure_correlation_multipoles`.
+
+## Development and tests
+
+```bash
+uv sync --extra dev
+uv run ruff check .
+uv run pytest -m "not network and not slow"   # contract + science tests (what CI runs)
+uv run pytest -m network                       # tests that download public data
+uv run python tests/smoke_server.py            # live stdio server: lists tools and prompts
+```
+
+The generic files (`mcp_server/`, `tools/meta/`, `tests/test_contract.py`,
+`tests/smoke_server.py`, CI) come from the HEP-KE MCP server standard; do not
+edit them per server. Family data conventions: [docs/CONVENTIONS.md](docs/CONVENTIONS.md).
 
 ## Limitations
 
@@ -173,7 +231,7 @@ MPLBACKEND=Agg .venv/bin/python -m pytest -q    # tests (network tests: -m netwo
 - DES Y6 catalogs, randoms, mask, n(z), templates and mocks are in the release but have no tool.
 - SDSS and Euclid tools need network and depend on remote service availability.
 
-## Citation
+## Citation and license
 
 - DESI DR2 BAO: DESI Collaboration 2025 (arXiv:2503.14738, arXiv:2503.14739).
 - DESI DR1 BAO: DESI Collaboration 2024 (arXiv:2404.03002); DESI DR1 LSS catalogs: arXiv:2306.06308.
@@ -185,3 +243,5 @@ MPLBACKEND=Agg .venv/bin/python -m pytest -q    # tests (network tests: -m netwo
 - SDSS DR18: Abdurro'uf et al. 2023, ApJS 267, 44.
 - GSWLC: Salim et al. 2016, ApJS 227, 2; Salim, Boquien & Lee 2018, ApJ 859, 11.
 - Euclid DR1: Euclid Collaboration 2026. ECLIPSE: Lines et al. 2026 (doi:10.5281/zenodo.19654904).
+
+License: MIT (see [LICENSE](LICENSE)).
