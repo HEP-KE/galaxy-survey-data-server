@@ -1,6 +1,6 @@
 # galaxy-surveys-mcp-server
 
-[![CI](https://github.com/nesar-ai-assistant/galaxy-surveys-mcp-server/actions/workflows/ci.yml/badge.svg)](https://github.com/nesar-ai-assistant/galaxy-surveys-mcp-server/actions/workflows/ci.yml)
+[![CI](https://github.com/HEP-KE/galaxy-surveys-mcp-server/actions/workflows/ci.yml/badge.svg)](https://github.com/HEP-KE/galaxy-surveys-mcp-server/actions/workflows/ci.yml)
 `data` `cosmology` `HPC`  ·  part of the [HEP-KE MCP server library](https://hep-ke.github.io/hep-mcp-servers/)
 
 MCP server for spectroscopic and photometric galaxy surveys: BAO/RSD compilations (DESI DR2/DR1, eBOSS DR16, BOSS DR12, 6dFGS, SDSS MGS, DES Y6), LSS clustering catalogs, SDSS, GSWLC-A2 and Euclid DR1.
@@ -168,7 +168,7 @@ Regenerate with `MPLBACKEND=Agg .venv/bin/python scripts/make_readme_figures.py`
 ## Install and run
 
 ```bash
-git clone https://github.com/nesar-ai-assistant/galaxy-surveys-mcp-server.git && cd galaxy-surveys-mcp-server
+git clone https://github.com/HEP-KE/galaxy-surveys-mcp-server.git && cd galaxy-surveys-mcp-server
 uv sync                                  # creates this server's own .venv from uv.lock
 ./run_server.sh                          # stdio (what agent clients launch)
 ./run_server.sh --transport streamable-http --port 8011   # URL endpoint at http://127.0.0.1:8011/mcp
