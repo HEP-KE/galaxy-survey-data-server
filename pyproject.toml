@@ -3,7 +3,7 @@ requires = ["setuptools>=69", "wheel"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "galaxy-surveys-mcp-server"
+name = "galaxy-survey-data-server"
 version = "0.1.0"
 description = "MCP server for spectroscopic galaxy surveys: BAO/RSD compilations (DESI DR2/DR1, eBOSS DR16, BOSS DR12, 6dFGS, SDSS MGS) and DES Y6 angular BAO with fits and plots, plus SDSS SkyServer, GSWLC-A2 and Euclid DR1 (incl. ECLIPSE strong lenses) galaxy-catalog tools."
 readme = "README.md"
@@ -27,6 +27,8 @@ dev = ["pytest", "anyio", "ruff"]
 name = "Galaxy Surveys (BAO/RSD + SDSS) MCP Server"
 skill_prefix = "galaxy"
 port = 8011
+hpc = true
+tags = ["data", "cosmology"]
 instructions_file = "mcp_server/INSTRUCTIONS.md"
 tool_modules = [
     "tools.meta",
@@ -45,7 +47,10 @@ include = ["mcp_server*", "tools*"]
 [tool.pytest.ini_options]
 pythonpath = ["."]
 testpaths = ["tests"]
-markers = ["network: needs internet (deselect with -m 'not network')"]
+markers = [
+    "network: needs internet (deselect with -m 'not network')",
+    "slow: takes more than ~30 s (deselect with -m 'not slow')",
+]
 
 [tool.ruff]
 line-length = 120
