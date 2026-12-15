@@ -26,7 +26,7 @@ Server-specific notes. Family-wide rules: `docs/CONVENTIONS.md`.
 - **BAO data** (< 500 KB): bundled in `data/bao/` from
   [CobayaSampler/bao_data](https://github.com/CobayaSampler/bao_data)
   commit `bb0c1c9`.
-- **SDSS**: live queries to SkyServer DR18 via `astroquery.sdss`.
+- **SDSS**: live queries to SkyServer DR18 via its `SqlSearch` web service.
   Results are cached in `~/.cache/cosmo-mcp/galaxy-survey-data-server/sdss/`.
 - **GSWLC-A2**: downloaded from https://salims.pages.iu.edu/gswlc/GSWLC-A2.dat.gz
   on first use (~35 MB compressed). Cached in
