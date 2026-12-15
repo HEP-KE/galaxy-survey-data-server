@@ -6,6 +6,9 @@ uses the ArtifactResult + file-path contract.
 from __future__ import annotations
 
 import hashlib
+import io
+import urllib.parse
+import urllib.request
 from typing import Annotated
 
 import numpy as np
@@ -39,11 +42,17 @@ def _query_sdss_sql(sql: str, timeout: int = 300, data_release: int = 18):
     if cache_path.is_file():
         return pd.read_csv(cache_path)
 
-    from astroquery.sdss import SDSS
-    result = SDSS.query_sql(sql, timeout=timeout, data_release=data_release)
-    if result is None or len(result) == 0:
-        return pd.DataFrame()
-    df = result.to_pandas()
+    # SkyServer's SqlSearch web service; astroquery's x_results.aspx GET now
+    # returns a 403 page for any query containing "<".
+    url = f"https://skyserver.sdss.org/dr{data_release}/SkyServerWS/SearchTools/SqlSearch?" + \
+        urllib.parse.urlencode({"cmd": sql, "format": "csv"})
+    with urllib.request.urlopen(url, timeout=timeout) as resp:
+        text = resp.read().decode("utf-8", errors="replace")
+    if not text.startswith("#Table1"):
+        raise RuntimeError(f"SDSS SkyServer query failed: {text[:300]}")
+    df = pd.read_csv(io.StringIO(text), skiprows=1)
+    if df.empty:
+        return df
     df.to_csv(cache_path, index=False)
     return df
 
@@ -72,7 +81,7 @@ def sdss_sql_query(
     """Execute an arbitrary read-only SQL SELECT on the SDSS SkyServer (DR18).
 
     Use this for custom SDSS queries. Only SELECT is allowed; the query runs
-    via astroquery and results are cached on disk. Results written to CSV.
+    on the SkyServer SqlSearch web service and results are cached on disk. Results written to CSV.
     Network access required.
     """
     sql_up = sql.strip().upper()
